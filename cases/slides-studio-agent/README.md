@@ -38,39 +38,6 @@ Electron 桌面版和本机浏览器版均已跑通，当前使用 `@qoder-ai/qo
 
 素材、预览、运行结果和配置默认保存在本机；项目不依赖 Sites、Cloud Agents、D1、R2 或云端任务队列。桌面安装包目前使用本机签名，面向其他 Mac 分发前仍需配置 Apple Developer ID 签名与公证。
 
-## 怎么跑起来
-
-推荐使用 Electron 桌面版。需要 Node.js 22.13 或更高版本，并已安装 Qoder CLI。
-
-```bash
-git clone https://github.com/xiangliang-jinfeng/agent-sdk-showcase.git
-cd sdk-slides-studio
-npm install
-cp .env.example .env.local
-qodercli login
-npm run desktop
-```
-
-首次启动前，需要在不会提交的 `.env.local` 中配置本机演示文稿运行时。如果通过 Codex 桌面版准备环境，先让 Codex“加载工作区依赖”，再按下面的对应关系填写返回路径：
-
-- `RUNTIME_NODE` ← `Node.js executable`。
-- `RUNTIME_NODE_MODULES` ← `Node.js packages`。
-- `RUNTIME_BIN_DIR` ← `Override binaries`。
-
-这三个值必须使用当前机器上的真实路径；不要复制其他人的绝对路径。没有 Codex bundled runtime 时，需要提供包含演示文稿处理依赖的等价本机运行时。Runner 默认复用 `qodercli login`，也可以改用仅保存在 `.env.local` 中的 `QODER_PERSONAL_ACCESS_TOKEN`。
-
-如果只想在浏览器查看界面和本机素材库，可以运行：
-
-```bash
-npm run local
-```
-
-然后打开 [http://localhost:3000](http://localhost:3000)。完整的 PPTX 转换与 Agent 编排仍需要上述运行时配置。验证项目可运行：
-
-```bash
-npm test
-```
-
 ## 边界与备注
 
 - 示例素材和演示内容为自研 Demo，不包含真实客户数据。
