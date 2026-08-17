@@ -34,11 +34,13 @@ cp -R TEMPLATE cases/order-triage
 
 <!-- 表格开始 -->
 
-共 1 个案例。这张表由 `node scripts/update-table.mjs` 生成，不要手改。
+共 3 个案例。这张表由 `node scripts/update-table.mjs` 生成，不要手改。
 
 | 案例 | 行业 | 客户类型 | 阶段 | 一句话 | 找谁问 |
 | --- | --- | --- | --- | --- | --- |
-| [订单异常自动排查 Agent](cases/retail-order-triage/) | 零售电商 | 做成自己的产品 | 构想 | 客服工单进来，Agent 跨订单、物流、库存、支付四个系统查根因，给出处置动作，动钱的操作过业务规则。 | 见仓库维护者 |
+| [酒店当值运营 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/hotel-operations-agent/README.md) | 通用 | 做成自己的产品 | 已跑通 | 酒店当值经理打开一项抵店、接机或特殊膳食业务后，Agent 自动带入最小必要上下文，完成风险检查、跨部门分工和可审核草稿。 | 见仓库维护者 |
+| [律所案管与律师 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/law-firm-case-agent/README.md) | 通用 | 做成自己的产品 | 已跑通 | 律师从全所检索进入具体案件后，Agent 调用受限的案件与文书工具完成核查、补证和起草，高影响写入与外发仍由律师确认。 | 见仓库维护者 |
+| [订单异常自动排查 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/retail-order-triage/README.md) | 零售电商 | 做成自己的产品 | 构想 | 客服工单进来，Agent 跨订单、物流、库存、支付四个系统查根因，给出处置动作，动钱的操作过业务规则。 | 见仓库维护者 |
 
 <!-- 表格结束 -->
 

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CASES = path.join(ROOT, 'cases');
+const CASES_WEB_BASE = 'https://code.alibaba-inc.com/cli-sdk/agent-sdk-showcase/blob/master/cases';
 const START = '<!-- 表格开始 -->';
 const END = '<!-- 表格结束 -->';
 
@@ -67,7 +68,7 @@ for (const item of cases) {
 const rows = cases.map((item) => {
   const cell = (key) => item.fields[key] || '—';
   const title = item.title || item.dir;
-  return `| [${title}](cases/${item.dir}/) | ${cell('行业')} | ${cell('客户类型')} | ${cell('阶段')} | ${item.oneLiner || '—'} | ${cell('找谁问')} |`;
+  return `| [${title}](${CASES_WEB_BASE}/${item.dir}/README.md) | ${cell('行业')} | ${cell('客户类型')} | ${cell('阶段')} | ${item.oneLiner || '—'} | ${cell('找谁问')} |`;
 });
 
 const table = cases.length
