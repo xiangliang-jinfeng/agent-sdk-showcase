@@ -20,7 +20,7 @@ const START = '<!-- 表格开始 -->';
 const END = '<!-- 表格结束 -->';
 
 // 已落地的排最前，构想的排最后，阶段没填的排到最后面
-const STAGES = ['已落地', '已跑通', '在建', '构想'];
+const STAGES = ['已落地', '已跑通', '可演示', '在建', '构想'];
 const stageRank = (stage) => {
   const index = STAGES.indexOf(stage);
   return index === -1 ? STAGES.length : index;
