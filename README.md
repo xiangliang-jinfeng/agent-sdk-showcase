@@ -34,11 +34,15 @@ cp -R TEMPLATE cases/order-triage
 
 <!-- 表格开始 -->
 
-共 1 个案例。这张表由 `node scripts/update-table.mjs` 生成，不要手改。
+共 5 个案例。这张表由 `node scripts/update-table.mjs` 生成，不要手改。
 
 | 案例 | 行业 | 客户类型 | 阶段 | 一句话 | 找谁问 |
 | --- | --- | --- | --- | --- | --- |
-| [订单异常自动排查 Agent](cases/retail-order-triage/) | 零售电商 | 做成自己的产品 | 构想 | 客服工单进来，Agent 跨订单、物流、库存、支付四个系统查根因，给出处置动作，动钱的操作过业务规则。 | 见仓库维护者 |
+| [酒店筹开项目与开业就绪 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/hotel-opening-readiness-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 区域筹开团队查看未来 30 天开业组合时，Agent 汇总项目、产品部署、阶段检查与知识资源，按风险排序并给出责任人与人工确认动作。 | 见仓库维护者 |
+| [酒店当值运营 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/hotel-operations-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 酒店当值经理打开一项抵店、接机或特殊膳食业务后，Agent 自动带入最小必要上下文，完成风险检查、跨部门分工和可审核草稿。 | 见仓库维护者 |
+| [律所案管与律师 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/law-firm-case-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 律师从全所检索进入具体案件后，Agent 调用受限的案件与文书工具完成核查、补证和起草，高影响写入与外发仍由律师确认。 | 见仓库维护者 |
+| [Slides 素材库与演示文稿组装 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/slides-studio-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 设计与售前团队导入 PPTX 或 HTML 后，Agent 将页面重建为可检索的结构化素材，并按任务检索、调整和组装成可下载的自包含 HTML Slides。 | 见仓库维护者 |
+| [订单异常自动排查 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/retail-order-triage/README.md) | 零售电商 | 做成自己的产品 | 构想 | 客服工单进来，Agent 跨订单、物流、库存、支付四个系统查根因，给出处置动作，动钱的操作过业务规则。 | 见仓库维护者 |
 
 <!-- 表格结束 -->
 
@@ -59,7 +63,7 @@ scripts/update-table.mjs         重新生成上面那张汇总表
 | --- | --- |
 | 行业 | 金融 ／ 零售电商 ／ 制造 ／ 互联网科技 ／ 政企与公共服务 ／ 医疗健康 ／ 物流供应链 ／ 能源 ／ 传媒内容 ／ 教育 ／ 汽车出行 ／ 通用 |
 | 客户类型 | 接进已有工程流程 ／ 做成自己的产品 |
-| 阶段 | 构想 ／ 在建 ／ 已跑通 ／ 已落地 |
+| 阶段 | 构想 ／ 在建 ／ 可演示 ／ 已跑通 ／ 已落地 |
 | 用到的 SDK 能力 | 内置工具 ／ 自定义工具 ／ 自定义提示词 ／ 子 Agent ／ Hooks ／ 权限回调 ／ 会话管理 ／ 运行护栏 ／ 无头集成 ／ 服务账号 |
 
 标题下面那行 `> 一句话` 也会进表格，写清楚「谁的什么活，Agent 怎么替他干」。
