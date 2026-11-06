@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>云栖世界 · 每一句想象，都有一席之地</title><meta name="description" content="Qoder × 云栖大会共创画卷：选一个空白街区，写下一句想象，由 Qoder Agent SDK 画成云栖世界的一角。"><link rel="stylesheet" href="/style.css"><script src="/vendor/qrcode.js"></script><script type="module" src="/world.js"></script></head>
+<body class="world-page">
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">Q</span><span>Qoder <i>×</i> 云栖大会</span></a><nav><span class="live-dot"></span><span id="connection">共创现场 · LIVE</span><button class="text-button" id="myWorks">我的作品</button></nav></header>
+<main class="world-main">
+<section class="hero"><div><div class="eyebrow">THE WORLD WE IMAGINE, TOGETHER</div><h1>一句想象，<span>一座新世界。</span></h1><p>选一个空白街区，写下你的奇思妙想。让它成为我们共同创造的云栖世界。</p></div><div class="hero-stats"><div class="stat-large"><strong id="doneCount">0</strong><span>/ <b id="totalCount">49</b> 个街区已点亮</span></div><div class="progress-track"><i id="progressBar"></i></div><small><span id="peopleCount">0</span> 位共创者 <em>·</em> <span id="activeCount">0</span> 个想象正在发生</small></div></section>
+<section class="canvas-section"><div class="canvas-toolbar"><div><span class="map-symbol">⌘</span><strong id="worldTitle">云栖世界</strong><span class="tag" id="volumeLabel">VOL. 01</span></div><div class="toolbar-actions"><button id="referenceToggle" class="text-button">看看白模底图</button><button id="linesToggle" class="text-button">隐藏街区线</button><button id="fullScreen" class="icon-button" aria-label="全屏画卷">⛶</button></div></div>
+<div id="viewport" class="canvas-viewport"><div id="worldBoard" class="world-board" role="group" aria-label="共创画卷街区"></div><div id="emptyIntro" class="empty-intro"><span class="spark">✳</span><h2>世界，正等待你的第一笔。</h2><p>点击任意空白街区 · 写下一句想象</p></div><div class="reference-caption" id="referenceCaption" hidden>城市白模底图 · 每个街区保留形制，只等你的改造</div></div>
+<div class="canvas-footer"><div class="legend"><span><i></i>等待想象</span><span><i class="busy"></i>正在创作</span><span><i class="finished"></i>已经点亮</span></div><span class="map-coordinate">HANGZHOU · A SHARED FUTURE</span></div></section>
+<section class="bottom-bar"><div id="activity" class="activity"><span class="activity-star">✧</span><span>下一处风景，由你来定义。</span></div><div class="bottom-actions"><span class="mode-pill" id="modePill">AI 共创</span><span class="mode-pill" id="workerPill">生成端连接中</span><button class="button secondary" id="exportWorld">↓ 保存画卷</button><button class="button primary" id="randomTile">选一块，开始共创 <span>↗</span></button></div></section>
+<footer class="page-footer"><span>每一个想法，都让这个世界更完整。</span><span>CO-CREATED WITH HUMAN IMAGINATION & AI</span></footer>
+</main>
+<dialog id="tileDialog" class="tile-dialog"><button class="dialog-close" data-close aria-label="关闭">×</button><div id="tileContent"></div></dialog>
+<dialog id="worksDialog" class="works-dialog"><button class="dialog-close" data-close aria-label="关闭">×</button><div class="eyebrow">MY CONTRIBUTIONS</div><h2>我在世界里留下的想象</h2><p class="muted">同一台设备上的作品会保存在这里。你可以参与很多次。</p><div id="worksList"></div></dialog>
+</body></html>

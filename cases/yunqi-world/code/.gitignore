@@ -1,0 +1,7 @@
+node_modules/
+worker/work/
+dev/.local-token
+.env
+.env.*
+*.log
+.DS_Store

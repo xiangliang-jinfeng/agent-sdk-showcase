@@ -1,0 +1,20 @@
+{
+  "name": "yunqi-world-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local generation worker for 云栖世界: pulls tile jobs from the Qoder Site and paints them with the Qoder Agent SDK.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "init-world": "node src/cli.mjs init-world",
+    "run": "node src/cli.mjs run",
+    "check": "node src/cli.mjs check"
+  },
+  "dependencies": {
+    "@qoder-ai/qoder-agent-sdk": "^1.0.42",
+    "sharp": "^0.35.4",
+    "zod": "4.6.5"
+  }
+}
