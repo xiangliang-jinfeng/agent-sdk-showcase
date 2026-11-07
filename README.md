@@ -34,14 +34,16 @@ cp -R TEMPLATE cases/order-triage
 
 <!-- 表格开始 -->
 
-共 5 个案例。这张表由 `node scripts/update-table.mjs` 生成，不要手改。
+共 7 个案例。这张表由 `node scripts/update-table.mjs` 生成，不要手改。
 
 | 案例 | 行业 | 客户类型 | 阶段 | 一句话 | 找谁问 |
 | --- | --- | --- | --- | --- | --- |
 | [酒店筹开项目与开业就绪 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/hotel-opening-readiness-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 区域筹开团队查看未来 30 天开业组合时，Agent 汇总项目、产品部署、阶段检查与知识资源，按风险排序并给出责任人与人工确认动作。 | 见仓库维护者 |
 | [酒店当值运营 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/hotel-operations-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 酒店当值经理打开一项抵店、接机或特殊膳食业务后，Agent 自动带入最小必要上下文，完成风险检查、跨部门分工和可审核草稿。 | 见仓库维护者 |
 | [律所案管与律师 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/law-firm-case-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 律师从全所检索进入具体案件后，Agent 调用受限的案件与文书工具完成核查、补证和起草，高影响写入与外发仍由律师确认。 | 见仓库维护者 |
+| [Qogo · 把 Qoder Agent 装进 Go 原生桌面工作台](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/qogo-desktop/README.md) | 通用 | 做成自己的产品 | 可演示 | 开发者在桌面应用里开项目、开聊天，Agent 按 SDK 的进程传输跑在底下：回复流式进窗口，工具调用先问人，改了什么直接看 diff，终端里开过的会话也能接着用。 | 见仓库维护者 |
 | [Slides 素材库与演示文稿组装 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/slides-studio-agent/README.md) | 通用 | 做成自己的产品 | 可演示 | 设计与售前团队导入 PPTX 或 HTML 后，Agent 将页面重建为可检索的结构化素材，并按任务检索、调整和组装成可下载的自包含 HTML Slides。 | 见仓库维护者 |
+| [云栖世界 · 多人共创城市画卷](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/yunqi-world/README.md) | 传媒内容 | 做成自己的产品 | 可演示 | 观众在云栖大会展台选一块街区，写下改造创意，Agent 调用图像编辑工具给街区上色，再把作品拼回大家共创的城市画卷。 | 见仓库维护者 |
 | [订单异常自动排查 Agent](https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases/retail-order-triage/README.md) | 零售电商 | 做成自己的产品 | 构想 | 客服工单进来，Agent 跨订单、物流、库存、支付四个系统查根因，给出处置动作，动钱的操作过业务规则。 | 见仓库维护者 |
 
 <!-- 表格结束 -->
