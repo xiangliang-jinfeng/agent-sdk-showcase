@@ -1,0 +1,86 @@
+{
+  "id": "byok",
+  "title": "BYOK：模型目录与外部模型校验",
+  "goal": "演示账号级查询面（daemon 作用域）的 BYOK 能力：getModels 读取模型目录（含 BYOK/组织模型）、getByokConfig 读取第三方提供商目录、validateByokModel 校验「提供商 + 模型 + Key」组合是否可用。",
+  "apis": ["daemon.getModels()", "daemon.getByokConfig()", "daemon.validateByokModel()"],
+  "steps": [
+    {
+      "id": "model-catalog",
+      "title": "getModels 模型目录",
+      "narration": "从 daemon 读取模型目录。摘要会显示模型总数、默认模型，以及其中 BYOK/组织来源模型的数量——接入外部模型后它们会出现在这份清单里。",
+      "module": "byok-step",
+      "params": {
+        "op": "models",
+        "summary": "模型目录读取完成"
+      },
+      "code": "// daemon 作用域查询：不占会话、不需要 session_id\nconst models = await daemon.getModels({ fetchStrategy: 'cache' });\n\nfor (const m of models) {\n  // value=模型标识；displayName=展示名；source 区分 system/user/organization/custom\n  console.log(m.value, m.displayName, m.source, m.isDefault);\n}",
+      "annotations": [
+        {
+          "token": "daemon.getModels({ fetchStrategy: 'cache' })",
+          "text": "getModels 挂在 startDaemon() 返回的 daemon 上：账号级查询面，与具体会话无关。fetchStrategy: 'cache' 走目录缓存，快且不触发登录。"
+        },
+        {
+          "token": "m.value, m.displayName, m.source",
+          "text": "ModelInfo 关键字段：value 是传给 options.model 的标识，source 区分系统模型与 BYOK/组织模型。"
+        },
+        {
+          "token": "m.isDefault",
+          "text": "目录自带的默认模型标记；工作台模型下拉框就是这份清单的 UI 投影。"
+        }
+      ]
+    },
+    {
+      "id": "byok-providers",
+      "title": "getByokConfig 提供商目录",
+      "narration": "读取 BYOK 第三方提供商目录：支持哪些厂商、各自的接入方式与取 Key 入口。演示环境里这份目录来自 Qoder 服务端。",
+      "module": "byok-step",
+      "params": {
+        "op": "providers",
+        "summary": "BYOK 提供商目录读取完成"
+      },
+      "code": "// BYOK 提供商目录（来自 Qoder 服务端）\nconst providers = await daemon.getByokConfig();\n\nfor (const p of providers) {\n  console.log(p.key, p.display_name, p.connection_mode, p.api_key_url);\n}",
+      "annotations": [
+        {
+          "token": "daemon.getByokConfig()",
+          "text": "返回 BYOKProviderInfo[]：每家提供商的标识、名称、连接方式（server_proxy 服务端代理 / client_direct 客户端直连）与取 Key 入口。"
+        },
+        {
+          "token": "p.key, p.display_name, p.connection_mode",
+          "text": "key 是 validateByokModel 的 provider 参数来源；connection_mode 决定流量走服务端代理还是直连第三方。"
+        },
+        {
+          "token": "p.api_key_url",
+          "text": "引导用户去第三方平台获取 API Key 的入口地址，UI 可据此渲染「获取 Key」链接。"
+        }
+      ]
+    },
+    {
+      "id": "validate-byok",
+      "title": "validateByokModel 校验组合",
+      "narration": "用占位 Key 走一次校验流程：provider + model + api_key 三元组交给 daemon 校验。占位 Key 必然未通过，但你能看到完整的调用与布尔返回——真实接入时把占位 Key 换成用户自己的 Key 即可。安全红线：Key 只出现在调用参数里，绝不写日志。",
+      "module": "byok-step",
+      "params": {
+        "op": "validate",
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "apiKey": "sk-demo-placeholder",
+        "summary": "校验调用完成（占位 Key 预期未通过）"
+      },
+      "code": "// 校验「提供商 + 模型 + Key」三元组是否可用\nconst ok = await daemon.validateByokModel({\n  provider: 'openai',\n  model: 'gpt-4o-mini',\n  api_key: apiKey, // 只走调用参数；宿主绝不可写日志\n});\n\nconsole.log(ok ? '校验通过' : '校验未通过');",
+      "annotations": [
+        {
+          "token": "daemon.validateByokModel({",
+          "text": "校验未保存的模型参数：provider 标识、model 标识与 api_key 三元组，返回布尔值。"
+        },
+        {
+          "token": "provider: 'openai',",
+          "text": "provider 必须来自 getByokConfig 目录的 key，model 是该提供商的模型标识。"
+        },
+        {
+          "token": "api_key: apiKey, // 只走调用参数",
+          "text": "安全红线：api_key 是敏感凭据，宿主必须确保它不进入日志/检查器/导出文件——本步骤模块的摘要与 tap 只记录 provider、model 与布尔结果。"
+        }
+      ]
+    }
+  ]
+}

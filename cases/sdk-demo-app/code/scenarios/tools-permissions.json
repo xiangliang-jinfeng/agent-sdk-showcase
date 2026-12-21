@@ -1,0 +1,127 @@
+{
+  "id": "tools-permissions",
+  "title": "工具与权限：tool() 注册 + canUseTool 三模式",
+  "goal": "演示 SDK 自定义工具注册（tool + createSdkMcpServer）与宿主权限决策通道（options.canUseTool）的三种模式：自动批准、允许列表、逐次询问（含批准与拒绝两条路径）。",
+  "apis": ["tool()", "createSdkMcpServer()", "options.mcpServers", "options.canUseTool", "tool_use", "tool_result"],
+  "steps": [
+    {
+      "id": "auto-approve",
+      "title": "模式一：自动批准",
+      "narration": "第一步把审批模式设为自动批准：宿主 canUseTool 直接返回 allow，模型调用 add_numbers 工具不需要任何人工确认。观察检查器里的 tool_use（模型请求调用）与 tool_result（工具执行结果）消息对。",
+      "module": "tools-permission-step",
+      "params": {
+        "prompt": "请调用 add_numbers 工具计算 123 + 456，只回答结果数字。",
+        "mode": "auto-approve",
+        "summary": "自动批准模式下工具直接执行"
+      },
+      "maxTurns": 3,
+      "code": "import { tool, createSdkMcpServer } from '@qoder-ai/qoder-agent-sdk';\nimport { z } from 'zod';\n\n// 1. 用 tool() 定义工具：zod schema 描述输入\nconst add = tool(\n  'add_numbers', '计算两个整数之和',\n  { a: z.number().int(), b: z.number().int() },\n  async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] }),\n);\n\n// 2. createSdkMcpServer 把工具装进进程内 MCP 服务器\nconst server = createSdkMcpServer({ name: 'sdk-demo-tools', tools: [add] });\n\n// 3. canUseTool：宿主权限决策回调（三模式之一）\nconst canUseTool = async (toolName, input, options) => {\n  return { behavior: 'allow' }; // 自动批准\n};\n\nconst q = query({\n  prompt: '请调用 add_numbers 计算 123 + 456',\n  options: { auth, mcpServers: { 'sdk-demo-tools': server }, canUseTool },\n});",
+      "annotations": [
+        {
+          "token": "tool(",
+          "text": "tool(name, description, inputSchema, handler)：单个工具定义。inputSchema 用 zod 描述参数，handler 返回 MCP CallToolResult。"
+        },
+        {
+          "token": "createSdkMcpServer({ name: 'sdk-demo-tools', tools: [add] })",
+          "text": "进程内 MCP 服务器：工具在 SDK 进程内执行，不派生子进程；返回的配置对象可直接挂到 options.mcpServers。"
+        },
+        {
+          "token": "return { behavior: 'allow' }",
+          "text": "canUseTool 的返回值：{ behavior: 'allow' } 放行，{ behavior: 'deny', message } 拒绝。回调收到 toolName、input 与信号（用于超时/中断清理）。"
+        },
+        {
+          "token": "mcpServers: { 'sdk-demo-tools': server }",
+          "text": "options.mcpServers 按名字注册 MCP 服务器；模型看到的工具名形如 mcp__sdk-demo-tools__add_numbers。"
+        }
+      ]
+    },
+    {
+      "id": "allowlist-hit",
+      "title": "模式二：允许列表（命中）",
+      "narration": "切换到允许列表模式，白名单只含 mcp__sdk-demo-tools__add_numbers。注意 CLI 把 MCP 工具统一上报为 mcp_call，真实工具名在 input.toolName——宿主做名字映射后按实际工具名匹配。工具命中白名单 → 直接放行；未命中 → 拒绝。这一步演示命中的情形。",
+      "module": "tools-permission-step",
+      "params": {
+        "prompt": "请再次调用 add_numbers 工具计算 100 + 23，只回答结果数字。",
+        "mode": "allowlist",
+        "allowlist": ["mcp__sdk-demo-tools__add_numbers"],
+        "summary": "允许列表命中，工具直接执行"
+      },
+      "maxTurns": 3,
+      "code": "// 允许列表模式：只有名单内的工具自动放行\n// CLI 把 MCP 工具上报为 mcp_call，真实工具名（mcp__<server>__<tool>）在 input.toolName\nconst effective = (toolName, input) =>\n  toolName === 'mcp_call' && typeof input.toolName === 'string'\n    ? input.toolName\n    : toolName;\n\nconst allowlist = new Set(['mcp__sdk-demo-tools__add_numbers']);\n\nconst canUseTool = async (toolName, input, options) => {\n  if (allowlist.has(effective(toolName, input))) {\n    return { behavior: 'allow' }; // 命中白名单\n  }\n  return { behavior: 'deny', message: `工具 ${toolName} 不在允许列表内` };\n};",
+      "annotations": [
+        {
+          "token": "const effective = (toolName, input) =>",
+          "text": "mcp_call 包装器映射：CLI 对所有 MCP 工具统一上报 toolName='mcp_call'，真实工具名在 input.toolName。演示台先做映射，白名单与脚本化裁决才能按真实工具名命中。"
+        },
+        {
+          "token": "const allowlist = new Set(['mcp__sdk-demo-tools__add_numbers'])",
+          "text": "允许列表是宿主维护的名单：演示台 UI 里可编辑，场景引擎则通过步骤参数预置。名单放真实 SDK 工具名（进程内 MCP 服务器 <server>=sdk-demo-tools 下注册的工具 <tool>=add_numbers）。"
+        },
+        {
+          "token": "message: `工具 ${toolName} 不在允许列表内`",
+          "text": "deny 可以携带 message 解释拒绝原因，该原因会透传给 CLI 反馈给模型。"
+        }
+      ]
+    },
+    {
+      "id": "ask-deny",
+      "title": "模式三：逐次询问（拒绝）",
+      "narration": "逐次询问模式：每次工具调用都挂起，等待裁决。场景引擎用脚本化裁决模拟演示者的操作——这一步预置「拒绝」。观察检查器里出现的审批请求事件，以及模型收到拒绝后的反应。",
+      "module": "tools-permission-step",
+      "params": {
+        "prompt": "请调用 add_numbers 工具计算 7 + 8，只回答结果数字。",
+        "mode": "ask",
+        "decisions": [
+          { "tool": "mcp__sdk-demo-tools__add_numbers", "behavior": "deny", "message": "演示者拒绝了该工具调用" }
+        ],
+        "summary": "逐次询问模式：演示者拒绝，工具未执行"
+      },
+      "maxTurns": 3,
+      "code": "// 逐次询问：请求挂起，等宿主裁决（演示台=审批 UI；场景=脚本化队列）\nconst canUseTool = async (toolName, input, options) => {\n  const decision = await askUser(toolName, input, options.signal);\n  return decision;\n};\n\n// 超时默认拒绝：30 秒无回应自动 deny，避免会话被挂死\nfunction askUser(toolName, input, signal) {\n  return new Promise((resolve) => {\n    const timer = setTimeout(\n      () => resolve({ behavior: 'deny', message: '审批超时，默认拒绝' }),\n      30_000,\n    );\n    signal.addEventListener('abort', () => resolve({\n      behavior: 'deny', message: '查询已中断',\n    }));\n    // ……渲染审批卡片，等用户点击批准/拒绝后 resolve，并 clearTimeout(timer)\n  });\n}",
+      "annotations": [
+        {
+          "token": "await askUser(toolName, input, options.signal)",
+          "text": "ask 路径把裁决权交给宿主：演示台经 IPC 把请求推给审批 UI；场景引擎则消费预置的脚本化裁决队列。"
+        },
+        {
+          "token": "30_000",
+          "text": "安全默认值：30 秒无响应自动拒绝。这是本项目的硬性安全约束——绝不无限期挂起。"
+        },
+        {
+          "token": "signal.addEventListener('abort'",
+          "text": "查询被中断时信号触发，未决请求立刻以拒绝收场并清理计时器，不泄漏挂起请求。"
+        }
+      ]
+    },
+    {
+      "id": "ask-allow",
+      "title": "模式三：逐次询问（批准）",
+      "narration": "同是逐次询问，这次预置「批准」，并换用 echo 工具。批准后工具执行，tool_result 返回。两种裁决路径都演示完毕。",
+      "module": "tools-permission-step",
+      "params": {
+        "prompt": "请调用 echo 工具，把「审批通过」四个字原样返回。",
+        "mode": "ask",
+        "decisions": [
+          { "tool": "mcp__sdk-demo-tools__echo", "behavior": "allow" }
+        ],
+        "summary": "逐次询问模式：演示者批准，工具执行成功"
+      },
+      "maxTurns": 3,
+      "code": "// 批准路径：resolve({ behavior: 'allow' })\nfunction decide(id, decision) {\n  const entry = pending.get(id);\n  if (!entry) return false; // 请求已超时/中断\n  clearTimeout(entry.timer);\n  entry.resolve(\n    decision === 'allow'\n      ? { behavior: 'allow' }\n      : { behavior: 'deny', message: '演示者拒绝了该工具调用' },\n  );\n  return true;\n}",
+      "annotations": [
+        {
+          "token": "resolve(",
+          "text": "裁决回填：审批 UI 点击「批准」后，把 pending 的 Promise 以 allow 结案，挂起的工具调用随即继续执行。"
+        },
+        {
+          "token": "if (!entry) return false",
+          "text": "幂等与竞态保护：请求可能已超时或随中断被清理，回填失败返回 false，UI 据此提示。"
+        },
+        {
+          "token": "clearTimeout(entry.timer)",
+          "text": "裁决到达即清掉 30 秒超时计时器——两条路径（人工裁决/超时拒绝）互斥且都只结算一次。"
+        }
+      ]
+    }
+  ]
+}

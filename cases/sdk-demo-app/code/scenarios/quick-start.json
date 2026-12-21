@@ -1,0 +1,60 @@
+{
+  "id": "quick-start",
+  "title": "快速上手：第一次 query()",
+  "goal": "用最少的代码跑通一次 Agent 会话：启动守护进程、发起查询、接收流式输出，并在第二条消息中续接会话。",
+  "apis": ["startDaemon()", "accessToken()", "query()", "stream_event", "resume"],
+  "steps": [
+    {
+      "id": "first-query",
+      "title": "启动与首次查询",
+      "narration": "第一步：启动守护进程（startDaemon），用 accessToken 工厂构造凭据，然后发起一次 query()。执行时注意右侧检查器里依次出现的 system/init、user、assistant 与 stream_event 消息。",
+      "module": "run-query-step",
+      "params": {
+        "prompt": "用一句话介绍你自己，并说明你能帮开发者做什么。",
+        "summary": "首次查询完成，会话已建立"
+      },
+      "maxTurns": 3,
+      "code": "import { startDaemon, query } from '@qoder-ai/qoder-agent-sdk';\n\n// 1. 启动守护进程（应用生命周期内启动一次即可）\nconst daemon = await startDaemon();\n\n// 2. 用 accessToken 工厂构造认证（PAT 只留在主进程，勿传入前端）\nconst auth = accessToken({ accessToken: process.env.QODER_PAT });\n\n// 3. 发起查询：includePartialMessages 让 SDK 逐块推送 stream_event\nconst q = query({\n  prompt: '用一句话介绍你自己',\n  options: { auth, includePartialMessages: true },\n});\n\nfor await (const msg of q) {\n  console.log(msg.type); // system → user → stream_event* → result\n}",
+      "annotations": [
+        {
+          "token": "startDaemon()",
+          "text": "启动本地守护进程：管理凭据、模型与并发查询。同一应用内只启动一次，退出时用 shutdownDaemon() 回收。"
+        },
+        {
+          "token": "accessToken({",
+          "text": "accessToken 工厂：把 PAT 包装成 SDK 认证对象。PAT 属于敏感凭据，演示台中只在主进程安全存储（safeStorage 加密），渲染进程仅见别名。"
+        },
+        {
+          "token": "includePartialMessages: true",
+          "text": "开启 partial 后，SDK 在助手文本生成过程中持续推送 stream_event（content_block_delta），工作台据此渲染流式打字效果。"
+        },
+        {
+          "token": "for await (const msg of q)",
+          "text": "Query 是 AsyncGenerator：每产生一条 SDKMessage（user/assistant 消息、工具消息、生命周期、最终 result）就 yield 一次。"
+        }
+      ]
+    },
+    {
+      "id": "follow-up",
+      "title": "续接会话（resume）",
+      "narration": "第二步：把上一步自动捕获的 session_id 通过 options.resume 传给新查询，模型就能记住上文。执行后观察模型是否答出了你上一轮的问题。",
+      "module": "run-query-step",
+      "params": {
+        "prompt": "请接着上一轮：我上一句话问了你什么？直接回答即可。",
+        "summary": "会话续接成功，模型记住了上文"
+      },
+      "maxTurns": 3,
+      "code": "// 新一轮查询：把上一次的 session_id 交给 resume，即「接着聊」\nconst q = query({\n  prompt: '请接着上一轮：我上一句话问了你什么？',\n  options: {\n    auth,\n    resume: lastSessionId, // 场景引擎自动捕获上一步的 session_id\n    includePartialMessages: true,\n  },\n});\n\nfor await (const msg of q) {\n  // 收到的消息带 session_id，可继续用于下一次 resume\n  lastSessionId = msg.session_id ?? lastSessionId;\n}",
+      "annotations": [
+        {
+          "token": "resume: lastSessionId",
+          "text": "options.resume 承接历史会话 id：SDK 会把这条新查询挂到既有会话上，模型拥有完整上文记忆。"
+        },
+        {
+          "token": "msg.session_id",
+          "text": "每条 SDK 消息都携带 session_id；场景引擎在每步结束后捕获它，作为下一步 resume 的默认值，实现跨步骤对话连贯。"
+        }
+      ]
+    }
+  ]
+}

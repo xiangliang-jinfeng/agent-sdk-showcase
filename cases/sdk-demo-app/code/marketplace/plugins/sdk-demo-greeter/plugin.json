@@ -1,0 +1,7 @@
+{
+  "name": "sdk-demo-greeter",
+  "displayName": "Greeter 插件",
+  "version": "1.0.0",
+  "description": "内置市场演示插件：自带 greet 技能，用于演示 SDK 插件安装链路。",
+  "skills": "./skills/"
+}

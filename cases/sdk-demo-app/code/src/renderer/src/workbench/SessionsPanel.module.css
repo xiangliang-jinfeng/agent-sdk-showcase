@@ -1,0 +1,98 @@
+.panel {
+  width: 420px;
+  max-height: 72vh;
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.empty {
+  color: var(--text-dim);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.name,
+.nameActive {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.name {
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.nameActive {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.text {
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.actionBtn,
+.dangerBtn {
+  font-size: 12.5px;
+  border-radius: 6px;
+  padding: 0 10px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.actionBtn {
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.dangerBtn {
+  border: 1px solid var(--border);
+  color: var(--danger);
+}
+
+.hint {
+  margin-top: 12px;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.7;
+}

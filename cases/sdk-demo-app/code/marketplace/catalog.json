@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "sdk-demo-greeter",
+      "type": "plugin",
+      "name": "Greeter 插件",
+      "version": "1.0.0",
+      "description": "最小可安装插件：自带一个 greet 技能，用于演示插件的校验、安装、重载全链路。",
+      "sdkApis": [
+        "validatePlugin()",
+        "installPlugin()",
+        "enablePlugin()/disablePlugin()",
+        "uninstallPlugin()",
+        "q.listPlugins()",
+        "q.reloadPlugins()"
+      ],
+      "demoNotes": [
+        "在市场点击安装并选择 scope，观察「先校验→安装→已装标记」的过程",
+        "安装后切到扩展管理 Plugins 视图：查看版本、scope、启用状态与资源分类",
+        "在会话运行期间触发「插件重载」，观察 q.reloadPlugins() 的调用与分类结果"
+      ],
+      "payloadDir": "plugins/sdk-demo-greeter"
+    },
+    {
+      "id": "sdk-demo-standup",
+      "type": "skill",
+      "name": "每日站会 Skill",
+      "version": "1.0.0",
+      "description": "一个独立的 SKILL.md 技能：被调用时按给定格式输出站会要点，演示技能的文件系统安装与 q.reloadSkills() 刷新。",
+      "sdkApis": [
+        "q.reloadSkills()",
+        "options.settings.skillOverrides",
+        "q.initializationResult()"
+      ],
+      "demoNotes": [
+        "安装时选择目标 skills 目录，观察 SKILL.md 落盘路径",
+        "到扩展管理 Skills 视图「发现清单」确认新技能出现",
+        "在会话运行期间触发「刷新」让技能在会话中生效"
+      ],
+      "payloadDir": "skills/sdk-demo-standup"
+    },
+    {
+      "id": "sdk-demo-calc",
+      "type": "mcp-config",
+      "name": "计算器 MCP 配置",
+      "version": "1.0.0",
+      "description": "一个 stdio MCP server 配置：内置无依赖的 JSON-RPC 计算器（add / multiply），演示配置库写入、会话启动注入与连接状态。",
+      "sdkApis": [
+        "options.mcpServers",
+        "q.mcp.listServers()",
+        "q.mcp.configureServers()",
+        "q.mcp.reloadServers()"
+      ],
+      "demoNotes": [
+        "安装后进入 MCP 配置库，「下一次会话建立」时按配置注入并连接",
+        "在工作台启动会话后回到 MCP 视图查看六态：应转为 connected",
+        "运行期间可点「热生效当前配置库」走 q.mcp.configureServers() 进阶路径"
+      ],
+      "payloadDir": "mcp-configs/sdk-demo-calc"
+    }
+  ]
+}

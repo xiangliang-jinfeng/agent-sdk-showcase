@@ -1,0 +1,113 @@
+{
+  "id": "control-interrupt",
+  "title": "控制与中断：steering / 中断 / 停止任务",
+  "goal": "演示运行中会话的三类控制手段：setModel 中途换模型（steering）、Query.interrupt() 打断长查询、options.abortController 以信号方式停止任务。",
+  "apis": ["query()", "query.setModel()", "query.interrupt()", "options.abortController", "abortController.abort()"],
+  "steps": [
+    {
+      "id": "establish",
+      "title": "先发起一轮查询",
+      "narration": "控制面需要作用对象：先跑一轮查询建立会话，场景引擎捕获 session_id 与查询实例，后续步骤在它上面演示 steering 与中断。",
+      "module": "run-query-step",
+      "params": {
+        "prompt": "请用一句话说明：你正在协助一位开发者演示 SDK 的控制与中断能力。",
+        "summary": "会话已建立，查询实例就绪"
+      },
+      "maxTurns": 3,
+      "code": "const q = query({ prompt: '……', options: { auth } });\nfor await (const msg of q) {\n  if (msg.session_id) lastSessionId = msg.session_id; // 捕获会话 id\n}\n// 单轮查询在 result 后传输即关闭；控制面步骤用多轮控制会话 resume 同一会话",
+      "annotations": [
+        {
+          "token": "for await (const msg of q)",
+          "text": "字符串 prompt 是单轮查询：result 到达后传输自动关闭。控制面（setModel/rewind）需要多轮模式的查询实例。"
+        },
+        {
+          "token": "控制面步骤用多轮控制会话 resume 同一会话",
+          "text": "本课的三个演示点：setModel 换模型、interrupt 打断、abortController 停止任务——后两者作用于运行中的查询。"
+        }
+      ]
+    },
+    {
+      "id": "steer-setmodel",
+      "title": "steering：setModel 中途换模型",
+      "narration": "打开一个多轮控制会话（resume 上一步的会话，传输保持打开），调用 setModel 切换模型（本课自动从模型目录挑选一个可用模型），随后 push 一条验证轮消息证明「下一轮生效」。",
+      "module": "control-interrupt-step",
+      "params": {
+        "op": "setModel",
+        "verifyPrompt": "请用一句话确认：你正在用新的模型协助开发者演示 SDK 的控制与中断能力。",
+        "summary": "setModel 已生效并完成验证轮",
+        "timeoutMs": 180000
+      },
+      "code": "// steering：会话中途换模型，下一轮生效。\n// 多轮模式：prompt 传 AsyncIterable，传输保持打开，控制面随时可用\nconst channel = messageChannel(); // push 驱动的异步迭代器\n\nconst q = query({\n  prompt: channel,\n  options: { auth, resume: lastSessionId },\n});\n\nawait q.setModel(nextModel);   // 控制面：切换模型，下一轮生效\nchannel.push('请确认你仍在协助 SDK 演示'); // push 验证轮\n\nfor await (const msg of q) {\n  render(msg); // 验证轮消息照常流入\n}",
+      "annotations": [
+        {
+          "token": "prompt: channel",
+          "text": "prompt 传 AsyncIterable 即多轮模式：result 之后传输不关闭，setModel/rewind 等控制面仍可调用。传字符串则是单轮，result 后传输关闭。"
+        },
+        {
+          "token": "await q.setModel(nextModel)",
+          "text": "setModel 作用于当前会话的下一轮：已生成的内容不受影响，后续查询用新模型。本课自动从 getModels 目录挑选可用模型。"
+        },
+        {
+          "token": "channel.push('请确认你仍在协助 SDK 演示')",
+          "text": "push 消息通道：向打开的传输推送用户消息触发新一轮。本步的验证轮证明换模型对下一轮生效。"
+        }
+      ]
+    },
+    {
+      "id": "interrupt-query",
+      "title": "interrupt()：打断长查询",
+      "narration": "发起一个会持续输出很久的查询（连续输出 100 个数字），4 秒后调用 interrupt()。观察消息流戛然而止，执行器状态变为 interrupted，步骤以此确认「中断生效」。",
+      "module": "control-interrupt-step",
+      "params": {
+        "op": "interrupt",
+        "prompt": "请从 1 开始连续输出自然数，每行一个数字，直到 100 为止，不要省略。",
+        "afterMs": 4000,
+        "summary": "查询在 4 秒处被 interrupt() 打断"
+      },
+      "maxTurns": 1,
+      "code": "// 长查询运行中……\nsetTimeout(async () => {\n  await q.interrupt();   // 1. 请求 CLI 中断当前轮次\n  abort.abort();         // 2. 宿主侧信号：消息循环随即退出\n}, 4000);\n\nfor await (const msg of q) {\n  render(msg); // 中断后不再有新消息\n}",
+      "annotations": [
+        {
+          "token": "await q.interrupt()",
+          "text": "Query.interrupt() 请求 CLI 中断当前轮次生成；宿主再 abort 本地信号，消息循环干净退出。"
+        },
+        {
+          "token": "abort.abort()",
+          "text": "宿主侧 AbortController 与 CLI 侧 interrupt 双保险：任何一侧生效，消息流都会停止。"
+        },
+        {
+          "token": "render(msg); // 中断后不再有新消息",
+          "text": "演示台把中断后的状态标记为「已中断」，与正常完成区分开，UI 展示可恢复提示。"
+        }
+      ]
+    },
+    {
+      "id": "abort-controller",
+      "title": "abortController：停止任务",
+      "narration": "第三种控制：不经任何封装，直连 SDK 的最小停止模式——options.abortController 传入信号，abort() 即停止任务。同时了解后台子任务专用 API：backgroundTasks() 探测、stopTask(id) 停止。",
+      "module": "control-interrupt-step",
+      "params": {
+        "op": "abortController",
+        "prompt": "请从 101 开始连续输出自然数，每行一个数字，直到 200 为止，不要省略。",
+        "afterMs": 3000,
+        "summary": "abortController.abort() 已停止任务"
+      },
+      "maxTurns": 1,
+      "code": "import { query } from '@qoder-ai/qoder-agent-sdk';\n\nconst abort = new AbortController();\n\nconst q = query({\n  prompt: '请从 101 开始连续输出自然数……',\n  options: { auth, abortController: abort },\n});\n\nsetTimeout(() => abort.abort(), 3000); // 停止任务\n\nfor await (const msg of q) {\n  // abort 后循环退出；不再有新消息\n}\n\n// 后台子任务专用（Task 工具派生的子代理）：\n//   const running = await q.backgroundTasks(); // 是否有后台任务\n//   await q.stopTask(taskId);                  // 停止指定任务",
+      "annotations": [
+        {
+          "token": "abortController: abort",
+          "text": "options.abortController 是 SDK 原生停止语义：宿主持有信号，abort() 关闭会话并结束消息迭代，无需依赖其他封装。"
+        },
+        {
+          "token": "setTimeout(() => abort.abort(), 3000)",
+          "text": "本步在 3 秒处停止：步骤摘要汇报消息流实际收到的条数，证明停止点之后没有新消息。"
+        },
+        {
+          "token": "q.backgroundTasks()",
+          "text": "后台子任务 API：探测当前会话是否有 Task 工具派生的后台任务；stopTask(taskId) 按任务 id 停止——与 abortController 的全会话停止互补。"
+        }
+      ]
+    }
+  ]
+}

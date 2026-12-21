@@ -1,0 +1,74 @@
+{
+  "id": "streaming",
+  "title": "流式输出：partial 增量",
+  "goal": "理解打字机效果的真正数据来源：includePartialMessages 开启后，SDK 在模型生成过程中持续推送 stream_event（content_block_delta / text_delta），宿主逐块聚合渲染。",
+  "apis": ["query()", "includePartialMessages", "stream_event", "content_block_delta", "text_delta"],
+  "steps": [
+    {
+      "id": "partial-flow",
+      "title": "partial 消息流",
+      "narration": "发起一个会生成较长文本的查询。观察右侧检查器：assistant 文本不再一次性到达，而是先出现一条 assistant 消息（content_block 骨架），随后连续追加 stream_event。播放页摘要会统计本步收到的文本增量。",
+      "module": "streaming-step",
+      "params": {
+        "prompt": "请用 5 个要点介绍流式输出对交互体验的意义，每个要点一句话。",
+        "summary": "首次流式查询完成",
+        "tools": []
+      },
+      "maxTurns": 3,
+      "code": "import { query } from '@qoder-ai/qoder-agent-sdk';\n\n// includePartialMessages: true 打开 partial 推送\n// 提示词决定回答结构：模型正是按下面的要求输出 5 个要点\nconst q = query({\n  prompt: '请用 5 个要点介绍流式输出对交互体验的意义，每个要点一句话。',\n  options: { auth, includePartialMessages: true },\n});\n\nlet text = '';\nfor await (const msg of q) {\n  if (msg.type === 'stream_event') {\n    const e = msg.event;\n    // 文本增量：content_block_delta + text_delta\n    if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') {\n      text += e.delta.text; // 逐块追加 → 渲染成打字机效果\n    }\n  }\n}",
+      "annotations": [
+        {
+          "token": "每个要点一句话",
+          "text": "本步实际发送的提示词全文——回答的「5 个要点」结构由提示词规定，不是代码写死的；下方输出区会同步展示这段提示词。"
+        },
+        {
+          "token": "includePartialMessages: true",
+          "text": "partial 开关：关闭时助手文本在 result 阶段一次性到达；开启后模型每生成一小块就推送一条 stream_event。"
+        },
+        {
+          "token": "msg.type === 'stream_event'",
+          "text": "流式增量以 stream_event 消息类型下发，与 user/assistant/result 等结构性消息共用同一条消息流。"
+        },
+        {
+          "token": "e.type === 'content_block_delta' && e.delta.type === 'text_delta'",
+          "text": "文本增量的事件结构：content_block_delta 携带 delta.text（text_delta）；工具参数的增量则是 input_json_delta 携带 partial_json。"
+        },
+        {
+          "token": "text += e.delta.text",
+          "text": "宿主的聚合逻辑：把 delta 逐块追加到本地缓冲区即可渲染流式效果；本步骤模块正是这样统计增量并汇报字符数的。"
+        }
+      ]
+    },
+    {
+      "id": "delta-count",
+      "title": "增量统计与聚合",
+      "narration": "再来一次更长的输出。这次步骤模块会统计收到的 text_delta 数量与累计字符数，并把最后一段文本放进摘要——你可以直观看到「一段话」实际是由多少次增量拼出来的。",
+      "module": "streaming-step",
+      "params": {
+        "prompt": "请分三步介绍 Qoder Agent SDK 的定位：第一步说它是什么，第二步说它面向谁，第三步说它解决了什么问题。每步 40 字左右。你没有任何可用工具，请直接作答，不要尝试查看目录或文件，也不要输出任何工具调用标记。",
+        "summary": "增量统计完成",
+        "tools": []
+      },
+      "maxTurns": 3,
+      "code": "import { query } from '@qoder-ai/qoder-agent-sdk';\n\n// 提示词决定回答结构：模型按下面的要求输出「第一步/第二步/第三步」\nconst q = query({\n  prompt: '请分三步介绍 Qoder Agent SDK 的定位：第一步说它是什么，第二步说它面向谁，第三步说它解决了什么问题。每步 40 字左右。',\n  options: { auth, includePartialMessages: true },\n});\n\nlet deltas = 0;\nlet chars = 0;\n\nfor await (const msg of q) {\n  if (msg.type !== 'stream_event') continue;\n  const e = msg.event;\n  if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') {\n    deltas += 1;\n    chars += e.delta.text.length;\n  }\n}\n\nconsole.log(`共 ${deltas} 次增量，${chars} 字符`);",
+      "annotations": [
+        {
+          "token": "请分三步介绍 Qoder Agent SDK 的定位",
+          "text": "本步实际发送的提示词全文——下方输出区的「第一步/第二步/第三步」回答就是按这段提示词生成的，长文本随后被切成许多条 text_delta 增量。"
+        },
+        {
+          "token": "deltas += 1",
+          "text": "一次增量 = 一条 stream_event。生成的文本越长、模型吐字越快，增量条数越多，这正是流式体验的颗粒度。"
+        },
+        {
+          "token": "chars += e.delta.text.length",
+          "text": "聚合器维护本地字符计数；工作台的消息聚合器（transcript）也是同样的思路：增量归并到当前 assistant 气泡。"
+        },
+        {
+          "token": "console.log(`共 ${deltas} 次增量",
+          "text": "步骤完成后的摘要就是这份统计结果，方便演示时口头汇报数据，无需现场翻日志。"
+        }
+      ]
+    }
+  ]
+}

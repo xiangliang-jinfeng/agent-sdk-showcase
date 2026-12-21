@@ -1,0 +1,134 @@
+{
+  "id": "session-management",
+  "title": "会话管理：list / fork / 回退",
+  "goal": "演示 SDK 会话管理四件套：listSessions 枚举本地会话、getSessionMessages 读取历史、forkSession 复制出独立分支、Query.rewind 把会话回退到指定用户消息之前。",
+  "apis": ["listSessions()", "getSessionMessages()", "forkSession()", "query.rewind()", "resume"],
+  "steps": [
+    {
+      "id": "build-session",
+      "title": "先建立会话",
+      "narration": "先跑一次查询建立一个会话，并让模型记住一个主题词。场景引擎会自动捕获 session_id，供后续步骤演示会话 API。",
+      "module": "run-query-step",
+      "params": {
+        "prompt": "请记住：本次演示的主题是「SDK 会话管理」。用一句话确认你记住了。",
+        "summary": "会话已建立并记住主题"
+      },
+      "maxTurns": 3,
+      "code": "const q = query({ prompt: '请记住：本次演示的主题是……', options: { auth } });\nfor await (const msg of q) {\n  if (msg.session_id) lastSessionId = msg.session_id; // 捕获会话 id\n}",
+      "annotations": [
+        {
+          "token": "msg.session_id",
+          "text": "每条 SDK 消息携带 session_id；捕获它是后续 list/history/fork/rewind 的入口。"
+        },
+        {
+          "token": "lastSessionId = msg.session_id",
+          "text": "场景引擎在每步结束时自动捕获最近会话 id，作为下一步 API 的默认目标会话。"
+        }
+      ]
+    },
+    {
+      "id": "list-sessions",
+      "title": "listSessions 枚举会话",
+      "narration": "调用 listSessions 列出沙箱目录下的全部会话。摘要会显示会话数量与最近几个会话的标题。",
+      "module": "session-apis-step",
+      "params": {
+        "op": "list",
+        "summary": "会话枚举完成"
+      },
+      "code": "import { listSessions } from '@qoder-ai/qoder-agent-sdk';\n\nconst sessions = await listSessions({\n  dir: sandboxDir, // 限定目录；省略则列全部\n  limit: 20,\n});\n\nfor (const s of sessions) {\n  console.log(s.sessionId, s.summary, s.lastModified);\n}",
+      "annotations": [
+        {
+          "token": "listSessions({",
+          "text": "顶层会话 API：返回 SDKSessionInfo[]（sessionId/summary/lastModified/cwd/tag 等元数据），按最近修改排序。"
+        },
+        {
+          "token": "dir: sandboxDir",
+          "text": "按工作目录过滤：场景沙箱目录只含本场景产生的会话，与工作台会话天然隔离。"
+        },
+        {
+          "token": "limit: 20",
+          "text": "分页参数 limit/offset，防止本地会话量大时一次拉全。"
+        }
+      ]
+    },
+    {
+      "id": "session-history",
+      "title": "getSessionMessages 读取历史",
+      "narration": "读取上一步会话的完整消息历史，按 user/assistant/system 统计条数。这些消息就是 fork 与 rewind 操作的数据基础。",
+      "module": "session-apis-step",
+      "params": {
+        "op": "history",
+        "summary": "会话历史读取完成"
+      },
+      "code": "import { getSessionMessages } from '@qoder-ai/qoder-agent-sdk';\n\nconst messages = await getSessionMessages(lastSessionId);\n\nfor (const m of messages) {\n  console.log(m.type, m.uuid); // user / assistant / system\n}",
+      "annotations": [
+        {
+          "token": "getSessionMessages(lastSessionId)",
+          "text": "按会话读取消息：返回带 uuid 的消息数组，uuid 是 rewind 的目标句柄。"
+        },
+        {
+          "token": "console.log(m.type, m.uuid)",
+          "text": "消息类型与唯一 id：回退演示就是取第一条 user 消息的 uuid 作为目标点。"
+        }
+      ]
+    },
+    {
+      "id": "fork-session",
+      "title": "forkSession 分支并续问",
+      "narration": "把当前会话 fork 成新分支，并在新分支上续问「还记得主题吗」。原会话保持不变——这正是 fork 与直接 resume 的区别：fork 复制会话，resume 原地继续。",
+      "module": "session-apis-step",
+      "params": {
+        "op": "fork",
+        "forkTitle": "会话管理演示分支",
+        "continuePrompt": "请复述你之前记住的演示主题，并加一句你自己的理解。",
+        "summary": "fork 分支续问成功"
+      },
+      "maxTurns": 3,
+      "code": "import { forkSession, query } from '@qoder-ai/qoder-agent-sdk';\n\n// 1. fork：复制出新会话（新 sessionId）\nconst { sessionId: forkedId } = await forkSession(lastSessionId, {\n  title: '会话管理演示分支',\n});\n\n// 2. 在新分支上续问：resume 指向 forkedId，原会话不受影响\nconst q = query({\n  prompt: '请复述你之前记住的演示主题',\n  options: { auth, resume: forkedId },\n});",
+      "annotations": [
+        {
+          "token": "await forkSession(lastSessionId, {",
+          "text": "forkSession 返回 { sessionId }：新会话继承源会话的完整历史，从此刻起两条分支互不影响。"
+        },
+        {
+          "token": "title: '会话管理演示分支'",
+          "text": "fork 时可自定义标题；省略则沿用源会话标题。"
+        },
+        {
+          "token": "resume: forkedId",
+          "text": "在分支上续问：模型拥有 fork 点的全部上下文，之后的一切都只写进新分支。"
+        }
+      ]
+    },
+    {
+      "id": "rewind",
+      "title": "Query.rewind 回退",
+      "narration": "最后演示回退：把当前查询回退到第一条用户消息之前，移除其后的对话。回退结果（状态、移除的消息数）会写进摘要与检查器。",
+      "module": "session-apis-step",
+      "params": {
+        "op": "rewind",
+        "scope": "conversation",
+        "summary": "会话回退完成"
+      },
+      "code": "import { getSessionMessages, query } from '@qoder-ai/qoder-agent-sdk';\n\n// 1. 找目标：第一条 user 消息的 uuid\nconst messages = await getSessionMessages(lastSessionId);\nconst target = messages.find((m) => m.type === 'user').uuid;\n\n// 2. 多轮控制会话：resume 目标会话，传输保持打开\nconst channel = messageChannel(); // push 驱动的异步迭代器\nconst q = query({ prompt: channel, options: { auth, resume: lastSessionId } });\n\n// 3. 回退：scope 可选 conversation / files / both\nconst result = await q.rewind(target, { scope: 'conversation' });\n\nconsole.log(result.status); // success / partial / rejected",
+      "annotations": [
+        {
+          "token": "messages.find((m) => m.type === 'user').uuid",
+          "text": "回退目标是「用户消息 uuid」：该消息及之后的内容被移除，会话回到提问之前的状态。"
+        },
+        {
+          "token": "prompt: channel",
+          "text": "rewind 是控制面调用，要求传输保持打开：prompt 传 AsyncIterable（多轮模式）而非字符串。单轮查询在 result 后传输关闭，再调 rewind 会报 Transport is not ready。"
+        },
+        {
+          "token": "q.rewind(target, { scope: 'conversation' })",
+          "text": "Query.rewind 支持三种范围：conversation 只回退对话、files 回退文件改动、both 两者都回。"
+        },
+        {
+          "token": "result.status",
+          "text": "回退结果有 ready/success/partial/rejected 四态：rejected 表示 CLI 拒绝（如范围内含无关工作），应视为确定性冲突而非重试。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+#!/bin/bash
+# pkg 安装收尾：在安装用户的桌面创建指向 /Applications 的应用启动快捷方式。
+# 以 root 运行（pkg 脚本惯例），因此从 /dev/console 反查真实安装用户与其桌面目录；
+# 幂等：重复安装仅刷新链接，不产生重复图标。
+set -u
+
+APP_PATH="/Applications/Qoder SDK Demo.app"
+LINK_NAME="Qoder SDK Demo.app"
+
+# 清除安装产物的隔离属性：pkg 已由用户确认安装，应用本身是 ad-hoc 完整签名，
+# 不清的话装完首次启动还会被 Gatekeeper 以「无法验证开发者」再拦一次。
+xattr -dr com.apple.quarantine "$APP_PATH" 2>/dev/null || true
+
+console_user="$(stat -f '%Su' /dev/console 2>/dev/null || true)"
+if [ -z "$console_user" ] || [ "$console_user" = "root" ]; then
+  exit 0 # 无人值守安装（无控制台会话）时跳过桌面快捷方式
+fi
+
+user_home="$(dscl . -read "/Users/$console_user" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+[ -n "$user_home" ] || exit 0
+
+desktop="$user_home/Desktop"
+if [ ! -d "$desktop" ]; then
+  # iCloud 桌面文件夹可能尚未落盘，安装主程序不受影响
+  exit 0
+fi
+
+ln -sfn "$APP_PATH" "$desktop/$LINK_NAME"
+chown -h "$console_user" "$desktop/$LINK_NAME"
+exit 0

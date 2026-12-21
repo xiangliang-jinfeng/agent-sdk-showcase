@@ -1,0 +1,42 @@
+# Qoder Agent SDK 演示台打包配置（任务 9.1）
+# 产物：macOS dmg + zip，ad-hoc 完整签名（无 Developer ID 证书，不公证）。
+appId: com.qoder.sdk-demo-app
+productName: Qoder SDK Demo
+copyright: Qoder
+
+directories:
+  output: release
+  buildResources: build
+
+# electron-vite 编译产物 + 运行时依赖；SDK 的 bundled CLI 改由 extraResources
+# 解包拷贝（asar 内二进制无法 spawn），因此从 asar 中剔除避免体积翻倍。
+files:
+  - out/**/*
+  - package.json
+  - "!node_modules/@qoder-ai/qoder-agent-sdk/dist/_bundled/**"
+
+extraResources:
+  # 场景定义（数据驱动课程，随应用分发）
+  - from: scenarios
+    to: scenarios
+  # 内置市场商品（catalog + plugin/skill/mcp-config payload）
+  - from: marketplace
+    to: marketplace
+  # SDK 自带的 qoder CLI：解包到 resources/_bundled，打包态由 index.ts 显式传
+  # pathToQoderCLIExecutable 给 startDaemon
+  - from: node_modules/@qoder-ai/qoder-agent-sdk/dist/_bundled
+    to: _bundled
+
+mac:
+  target:
+    - dmg
+    - zip
+  # 无 Developer ID 证书，用 "-" 走 @electron/osx-sign 对整个 .app 做 ad-hoc
+  # 完整签名（含 _CodeSignature/CodeResources 封签）。不可设 null：那样只剩链
+  # 接器给主二进制的裸 ad-hoc 签名，经浏览器下载带隔离属性后 Gatekeeper 报
+  # 「已损坏」。ad-hoc 与 hardenedRuntime 组合需额外 entitlement，且不公证，
+  # 故关闭 hardenedRuntime。
+  identity: "-"
+  hardenedRuntime: false
+
+npmRebuild: false

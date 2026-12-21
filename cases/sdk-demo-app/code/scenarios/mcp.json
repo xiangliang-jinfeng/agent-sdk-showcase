@@ -1,0 +1,60 @@
+{
+  "id": "mcp",
+  "title": "MCP：进程内 SDK 计算器",
+  "goal": "演示 createSdkMcpServer 的完整机制：在 SDK 进程内注册一个计算器 MCP 服务器（add/multiply 两个工具），配置直接挂到 options.mcpServers，模型即可通过标准 MCP 协议调用，检查器里能看到完整的 tool_use/tool_result 往返。",
+  "apis": ["createSdkMcpServer()", "tool()", "options.mcpServers", "mcp__sdk-calculator__add", "mcp__sdk-calculator__multiply"],
+  "steps": [
+    {
+      "id": "calculator-add",
+      "title": "调用 add 工具",
+      "narration": "第一步：让模型用 sdk-calculator 服务器的 add 工具做一次大数加法。执行时注意检查器：工具名带 mcp__sdk-calculator__ 前缀，tool_use 里的 input 是 zod schema 校验后的参数。",
+      "module": "mcp-calculator-step",
+      "params": {
+        "prompt": "请使用 sdk-calculator 服务器的 add 工具计算 123456 + 654321，只回答结果数字。",
+        "summary": "add 工具调用成功"
+      },
+      "maxTurns": 3,
+      "code": "import { createSdkMcpServer, tool } from '@qoder-ai/qoder-agent-sdk';\nimport { z } from 'zod';\n\nconst add = tool(\n  'add', '两个整数相加',\n  { a: z.number().int(), b: z.number().int() },\n  async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] }),\n  { annotations: { readOnlyHint: true } },\n);\n\n// createSdkMcpServer：进程内 MCP 服务器，不派生任何子进程\nconst calculator = createSdkMcpServer({\n  name: 'sdk-calculator',\n  version: '1.0.0',\n  tools: [add],\n});\n\nconst q = query({\n  prompt: '用 sdk-calculator 的 add 计算 123456 + 654321',\n  options: { auth, mcpServers: { 'sdk-calculator': calculator } },\n});",
+      "annotations": [
+        {
+          "token": "createSdkMcpServer({",
+          "text": "进程内 MCP 服务器工厂：SDK 负责握手与协议流转，工具 handler 直接跑在宿主进程，调试零跨进程成本。"
+        },
+        {
+          "token": "name: 'sdk-calculator'",
+          "text": "服务器名成为模型可见工具名的命名空间前缀：mcp__sdk-calculator__add。"
+        },
+        {
+          "token": "{ a: z.number().int(), b: z.number().int() }",
+          "text": "zod schema 即工具的输入契约：参数先经 schema 校验再进 handler，模型传错类型会被 MCP 层拒绝。"
+        },
+        {
+          "token": "annotations: { readOnlyHint: true }",
+          "text": "readOnlyHint 提示 CLI 该工具可并发调度（只读、无副作用），不改变权限语义。"
+        }
+      ]
+    },
+    {
+      "id": "calculator-multiply",
+      "title": "调用 multiply 工具",
+      "narration": "第二步：同一服务器上的第二个工具 multiply。可以看到同一份服务器配置支撑多个工具，模型按 prompt 意图自行选择调用哪个。",
+      "module": "mcp-calculator-step",
+      "params": {
+        "prompt": "请使用 sdk-calculator 服务器的 multiply 工具计算 37 × 73，只回答结果数字。",
+        "summary": "multiply 工具调用成功"
+      },
+      "maxTurns": 3,
+      "code": "const multiply = tool(\n  'multiply', '两个整数相乘',\n  { a: z.number().int(), b: z.number().int() },\n  async ({ a, b }) => ({ content: [{ type: 'text', text: String(a * b) }] }),\n  { annotations: { readOnlyHint: true } },\n);\n\nconst calculator = createSdkMcpServer({\n  name: 'sdk-calculator',\n  tools: [add, multiply], // 一个服务器，多个工具\n});",
+      "annotations": [
+        {
+          "token": "tools: [add, multiply]",
+          "text": "一次注册多个工具：模型按 prompt 自主选择调用 add 或 multiply，工具选择本身就是演示看点。"
+        },
+        {
+          "token": "async ({ a, b }) => ({ content: [{ type: 'text', text: String(a * b) }] })",
+          "text": "handler 返回 MCP CallToolResult：content 数组里的 text 会成为 tool_result 消息回传给模型。"
+        }
+      ]
+    }
+  ]
+}

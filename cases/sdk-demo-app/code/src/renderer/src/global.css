@@ -1,0 +1,71 @@
+:root {
+  /* 深色主基调，对标 QODER；绿为品牌强调色 */
+  --bg-app: #0b0f14;
+  --bg-panel: #11161d;
+  --bg-panel-2: #161d26;
+  --bg-code: #0d1117;
+  --bg-hover: #1c242e;
+  --bg-active: #22303d;
+  --border: #2a3542;
+  --border-strong: #3a4756;
+  --text-primary: #e8edf2;
+  --text-secondary: #9fb0c3;
+  --text-dim: #6b7a8d;
+  --accent: #22c55e;
+  --accent-dim: #15803d;
+  --accent-text: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --info: #38bdf8;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --font-size-base: 15px;
+  --font-size-sm: 13px;
+  --font-size-lg: 17px;
+  --font-size-title: 20px;
+  --mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', sans-serif;
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.mainHeader {
+  padding: 14px 20px;
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.mainBody {
+  flex: 1;
+  padding: 24px;
+  color: var(--text-secondary);
+  overflow: auto;
+}

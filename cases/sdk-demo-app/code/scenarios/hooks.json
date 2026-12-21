@@ -1,0 +1,62 @@
+{
+  "id": "hooks",
+  "title": "Hooks：options.hooks PreToolUse 拦截",
+  "goal": "演示 SDK 钩子系统的最小闭环：options.hooks 注册 PreToolUse 回调，在工具执行前拦截；钩子可放行、可拒绝，每次拦截事件都实时写入消息检查器。",
+  "apis": ["options.hooks", "PreToolUse", "HookCallback", "permissionDecision"],
+  "steps": [
+    {
+      "id": "hook-deny",
+      "title": "PreToolUse 拦截并拒绝",
+      "narration": "注册一个匹配全部工具的 PreToolUse 钩子，裁决为 deny。模型请求调用 add_numbers 时，钩子会在工具执行前拦截并拒绝。观察检查器里新增的 PreToolUse 拦截事件条目。",
+      "module": "hooks-demo-step",
+      "params": {
+        "prompt": "请调用 add_numbers 工具计算 5 + 6，只回答结果数字。",
+        "decision": "deny",
+        "summary": "PreToolUse 钩子拦截并拒绝了工具调用"
+      },
+      "maxTurns": 3,
+      "code": "import type { PreToolUseHookInput } from '@qoder-ai/qoder-agent-sdk';\n\nconst hooks = {\n  PreToolUse: [{\n    matcher: '*', // 匹配全部工具；也可写成具体工具名\n    hooks: [async (input, toolUseID, { signal }) => {\n      const e = input as PreToolUseHookInput;\n      console.log(`拦截 ${e.tool_name}（${toolUseID}）`);\n      return {\n        hookSpecificOutput: {\n          hookEventName: 'PreToolUse',\n          permissionDecision: 'deny', // allow / deny / ask / defer\n          permissionDecisionReason: '演示 hooks 拦截',\n        },\n      };\n    }],\n  }],\n};\n\nconst q = query({ prompt: '……', options: { auth, hooks } });",
+      "annotations": [
+        {
+          "token": "PreToolUse: [{",
+          "text": "options.hooks 按事件名分组，每个事件挂一组 matcher；PreToolUse 在工具执行前触发。"
+        },
+        {
+          "token": "matcher: '*'",
+          "text": "matcher 决定钩子作用于哪些工具：'*' 全部匹配，也可写具体工具名（本模块默认 '*'，可通过参数收紧）。"
+        },
+        {
+          "token": "hookEventName: 'PreToolUse'",
+          "text": "钩子返回的 hookSpecificOutput 必须声明 hookEventName，与注册的事件名对应。"
+        },
+        {
+          "token": "permissionDecision: 'deny'",
+          "text": "PreToolUse 的核心裁决字段：allow 放行、deny 拒绝、ask 转交权限询问、defer 延后决定。"
+        }
+      ]
+    },
+    {
+      "id": "hook-allow",
+      "title": "PreToolUse 拦截并放行",
+      "narration": "同一个钩子改成放行裁决。这次工具正常执行：先看到拦截事件，随后 tool_use → tool_result 照常流转，模型拿到结果回答。",
+      "module": "hooks-demo-step",
+      "params": {
+        "prompt": "请再次调用 add_numbers 工具计算 5 + 6，只回答结果数字。",
+        "decision": "allow",
+        "summary": "PreToolUse 钩子放行，工具正常执行"
+      },
+      "maxTurns": 3,
+      "code": "return {\n  hookSpecificOutput: {\n    hookEventName: 'PreToolUse',\n    permissionDecision: 'allow', // 放行：工具照常执行\n    permissionDecisionReason: '演示 hooks 放行',\n  },\n};",
+      "annotations": [
+        {
+          "token": "permissionDecision: 'allow'",
+          "text": "放行后工具照常执行。钩子与 canUseTool 是两条独立防线：钩子先于权限回调触发，本步的审批通道同步设为自动批准。"
+        },
+        {
+          "token": "permissionDecisionReason: '演示 hooks 放行'",
+          "text": "reason 是给人和模型看的解释文本，会随决策一起透传，演示时可读性更好。"
+        }
+      ]
+    }
+  ]
+}

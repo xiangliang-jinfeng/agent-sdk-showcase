@@ -1,0 +1,7 @@
+{
+  "kind": "stdio",
+  "name": "sdk-demo-calc",
+  "command": "node",
+  "args": ["${payloadDir}/calc-server.mjs"],
+  "timeout": 10000
+}
