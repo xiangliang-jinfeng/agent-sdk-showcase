@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CASES = path.join(ROOT, 'cases');
-const CASES_WEB_BASE = 'https://code.alibaba-inc.com/cli-sdk/agent-sdk-showcase/blob/master/cases';
+const CASES_WEB_BASE = 'https://github.com/xiangliang-jinfeng/agent-sdk-showcase/blob/master/cases';
 const START = '<!-- 表格开始 -->';
 const END = '<!-- 表格结束 -->';
 
