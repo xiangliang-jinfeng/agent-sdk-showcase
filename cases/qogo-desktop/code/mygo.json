@@ -1,0 +1,10 @@
+{
+  "name": "Qogo",
+  "identifier": "dev.qogo.app",
+  "version": "0.0.0",
+  "main": "./cmd/qogo",
+  "out": "build",
+  "macos": {
+    "minimumSystemVersion": "13.0"
+  }
+}

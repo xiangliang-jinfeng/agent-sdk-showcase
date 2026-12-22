@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Hotel AI Workspace">
+  <defs>
+    <linearGradient id="background" x1="156" y1="112" x2="868" y2="924" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#174F5C"/>
+      <stop offset="1" stop-color="#092E39"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="458" y1="452" x2="572" y2="576" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8061"/>
+      <stop offset="1" stop-color="#D94D2F"/>
+    </linearGradient>
+    <filter id="mark-shadow" x="180" y="190" width="664" height="650" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#031B22" flood-opacity=".28"/>
+    </filter>
+  </defs>
+
+  <g transform="translate(512 512) scale(.82) translate(-512 -512)">
+    <rect x="48" y="48" width="928" height="928" rx="224" fill="url(#background)"/>
+    <rect x="58" y="58" width="908" height="908" rx="214" fill="none" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="4"/>
+    <path d="M168 260C242 154 358 108 508 108c146 0 264 44 348 132" fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="34" stroke-linecap="round"/>
+
+    <g filter="url(#mark-shadow)">
+      <path d="M292 302v420M732 302v420M322 512h380" fill="none" stroke="#F5F3EA" stroke-width="116" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m512 434 22 56 56 22-56 22-22 56-22-56-56-22 56-22 22-56Z" fill="url(#accent)"/>
+      <circle cx="512" cy="512" r="17" fill="#FFF4E8"/>
+    </g>
+
+    <circle cx="772" cy="252" r="20" fill="#F06A4A"/>
+    <circle cx="816" cy="296" r="9" fill="#F7B09D"/>
+  </g>
+</svg>

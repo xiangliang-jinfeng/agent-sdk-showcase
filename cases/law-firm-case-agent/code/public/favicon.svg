@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">律枢</title>
+  <defs>
+    <linearGradient id="navy" x1="120" y1="80" x2="900" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24579A" />
+      <stop offset="0.52" stop-color="#183D78" />
+      <stop offset="1" stop-color="#102A5E" />
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="210" fill="url(#navy)" />
+  <rect x="3" y="3" width="1018" height="1018" rx="207" fill="none" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="6" />
+  <text
+    x="512"
+    y="700"
+    fill="#FFFFFF"
+    font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+    font-size="570"
+    font-weight="600"
+    text-anchor="middle"
+  >律</text>
+</svg>

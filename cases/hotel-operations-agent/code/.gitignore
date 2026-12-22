@@ -1,0 +1,9 @@
+.next/
+node_modules/
+.env
+.env*.local
+.electron/
+dist-electron/
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*

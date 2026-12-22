@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "updatedAt": "2026-08-14T08:20:00+08:00",
+  "matters": [
+    {
+      "id": "huachen",
+      "number": "LS-2026-0813",
+      "title": "华辰科技诉远景供应链",
+      "clientId": "client-huachen",
+      "type": "买卖合同纠纷",
+      "phase": "立案前审查",
+      "status": "审查中",
+      "amount": 2480000,
+      "currency": "CNY",
+      "materials": 37,
+      "missingEvidence": 5,
+      "nextDeadline": "2026-08-19",
+      "owner": "陈予安",
+      "team": ["陈予安", "刘思远", "周叙白"],
+      "updatedAt": "2026-08-13T10:02:00+08:00",
+      "openedAt": "2026-01-12",
+      "summary": "编号 HC-YJ-2023-0315 的设备采购合同总价 320 万元；12 批设备已交付并终验，银行到账 72 万元，现需核查 248 万元本金、12 万元抵扣差异、代签授权及诉讼时效。"
+    },
+    {
+      "id": "xinglian",
+      "number": "LS-2026-0821",
+      "title": "星联贸易与海通物流合同纠纷",
+      "clientId": "client-xinglian",
+      "type": "运输合同纠纷",
+      "phase": "证据整理",
+      "status": "办理中",
+      "amount": 860000,
+      "currency": "CNY",
+      "materials": 24,
+      "missingEvidence": 3,
+      "nextDeadline": "2026-08-26",
+      "owner": "王律师",
+      "team": ["王律师", "周助理"],
+      "updatedAt": "2026-08-12T16:40:00+08:00"
+    },
+    {
+      "id": "jingyao",
+      "number": "LS-2026-0903",
+      "title": "景曜有限公司股权转让纠纷",
+      "clientId": "client-jingyao",
+      "type": "股权转让纠纷",
+      "phase": "诉讼策略",
+      "status": "办理中",
+      "amount": 6120000,
+      "currency": "CNY",
+      "materials": 52,
+      "missingEvidence": 8,
+      "nextDeadline": "2026-09-03",
+      "owner": "陈予安",
+      "team": ["陈律师", "孙律师"],
+      "updatedAt": "2026-08-12T11:25:00+08:00"
+    },
+    {
+      "id": "muyu",
+      "number": "LS-2026-0730",
+      "title": "沐屿设计劳动用工专项",
+      "clientId": "client-muyu",
+      "type": "常年法律顾问",
+      "phase": "专项审阅",
+      "status": "待客户反馈",
+      "amount": 0,
+      "currency": "CNY",
+      "materials": 16,
+      "missingEvidence": 1,
+      "nextDeadline": "2026-08-20",
+      "owner": "孙律师",
+      "team": ["孙律师"],
+      "updatedAt": "2026-08-11T18:05:00+08:00"
+    }
+  ],
+  "clients": [
+    {
+      "id": "client-huachen",
+      "name": "广州华辰科技有限公司",
+      "kind": "企业客户",
+      "industry": "工业设备",
+      "contact": "许岚",
+      "phone": "138****2048",
+      "email": "xulan@huachen-demo.example",
+      "owner": "陈律师",
+      "risk": "正常",
+      "conflictStatus": "已通过",
+      "lastContactAt": "2026-08-13T09:20:00+08:00",
+      "region": "广州",
+      "source": "老客户转介",
+      "status": "active"
+    },
+    {
+      "id": "client-xinglian",
+      "name": "星联贸易有限公司",
+      "kind": "企业客户",
+      "industry": "进出口贸易",
+      "contact": "顾总",
+      "phone": "139****6812",
+      "email": "gu@xinglian.example",
+      "owner": "王律师",
+      "risk": "正常",
+      "conflictStatus": "已通过",
+      "lastContactAt": "2026-08-12T15:10:00+08:00"
+    },
+    {
+      "id": "client-jingyao",
+      "name": "景曜有限公司",
+      "kind": "企业客户",
+      "industry": "企业服务",
+      "contact": "林先生",
+      "phone": "136****9921",
+      "email": "lin@jingyao.example",
+      "owner": "陈律师",
+      "risk": "重点关注",
+      "conflictStatus": "人工复核",
+      "lastContactAt": "2026-08-11T17:30:00+08:00"
+    },
+    {
+      "id": "client-muyu",
+      "name": "沐屿设计（上海）有限公司",
+      "kind": "顾问客户",
+      "industry": "建筑设计",
+      "contact": "何女士",
+      "phone": "137****3170",
+      "email": "he@muyu.example",
+      "owner": "孙律师",
+      "risk": "正常",
+      "conflictStatus": "已通过",
+      "lastContactAt": "2026-08-10T14:00:00+08:00"
+    }
+  ],
+  "workItems": [
+    {
+      "id": "work-0813-1",
+      "matterId": "huachen",
+      "kind": "deadline",
+      "title": "完成立案材料内部复核",
+      "detail": "核对管辖依据、金额计算和证据原件清单",
+      "dueAt": "2026-08-14T09:30:00+08:00",
+      "owner": "陈律师",
+      "priority": "high",
+      "status": "todo"
+    },
+    {
+      "id": "work-0813-2",
+      "matterId": "huachen",
+      "kind": "client",
+      "title": "向客户确认 12 万元对账差额",
+      "detail": "需要银行流水原件及 2023 年度对账单经办人说明",
+      "dueAt": "2026-08-14T11:00:00+08:00",
+      "owner": "刘律师",
+      "priority": "high",
+      "status": "doing"
+    },
+    {
+      "id": "work-0813-3",
+      "matterId": "xinglian",
+      "kind": "review",
+      "title": "复核货损证据矩阵",
+      "detail": "Agent 已标出 3 处评估口径不一致，等待律师确认",
+      "dueAt": "2026-08-14T15:00:00+08:00",
+      "owner": "王律师",
+      "priority": "medium",
+      "status": "todo"
+    },
+    {
+      "id": "work-0813-4",
+      "matterId": "jingyao",
+      "kind": "approval",
+      "title": "批准诉讼策略备忘录草稿",
+      "detail": "文书仅保存在本地草稿区，批准后由 Agent 生成",
+      "dueAt": "2026-08-14T17:30:00+08:00",
+      "owner": "陈律师",
+      "priority": "medium",
+      "status": "todo"
+    }
+  ],
+  "knowledge": {
+    "savedSearches": [
+      { "id": "saved-1", "title": "买卖合同逾期付款与证据链", "query": "sale contract late payment evidence", "provider": "CourtListener" },
+      { "id": "saved-2", "title": "股权转让先决条件", "query": "share transfer conditions precedent", "provider": "CourtListener" }
+    ],
+    "recentSearches": []
+  }
+}

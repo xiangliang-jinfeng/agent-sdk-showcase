@@ -1,0 +1,108 @@
+{
+  "name": "lvshu-qoder-agent-demo",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Lvshu Qoder Demo",
+  "main": "electron/main.mjs",
+  "description": "Law-firm CRM and lawyer Agent app for Electron and local web, powered by Qoder Agent SDK",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite --configLoader runner",
+    "desktop": "npm run desktop:dev",
+    "desktop:dev": "node electron/dev.mjs",
+    "desktop:open": "electron .",
+    "desktop:prod": "npm run build && npm run desktop:open",
+    "desktop:check": "node --check electron/main.mjs && node --check electron/preload.cjs && node --check electron/dev.mjs && node --check lib/agent/contract.mjs && node --check lib/agent/protocol.mjs && node --check lib/agent/qoder-runtime.mjs && node --check lib/agent/legal-mcp.mjs && node --check lib/agent/courtlistener.mjs && node --check lib/agent/dingtalk-webhook.mjs && node --check lib/agent/web-runtime-service.mjs && node --check lib/agent/local-api.mjs && node --check lib/agent/workspace-store.mjs && node --check lib/agent/crm-seed.mjs",
+    "desktop:build": "npm run build && electron-builder --dir",
+    "desktop:package": "npm run build && electron-builder --mac",
+    "brand:icons": "node scripts/generate-brand-assets.mjs",
+    "build": "vite build --configLoader runner",
+    "preview": "vite preview --configLoader runner --host 127.0.0.1 --port 3001",
+    "start": "npm run preview",
+    "test": "npm run lint && npm run typecheck && npm run test:unit && npm run build",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:mcp": "node --test tests/legal-mcp.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --ignore-pattern renderer-dist --ignore-pattern dist-electron"
+  },
+  "dependencies": {
+    "@qoder-ai/qoder-agent-sdk": "1.0.21",
+    "docx": "^9.7.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "electron": "43.4.0",
+    "electron-builder": "^26.15.3",
+    "eslint": "9.39.4",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "16.4.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.59.3",
+    "vite": "8.0.13"
+  },
+  "overrides": {
+    "fast-uri": "3.1.5"
+  },
+  "type": "module",
+  "build": {
+    "appId": "com.lvshu.legalagent.demo",
+    "productName": "律枢律师 Agent",
+    "electronDist": "node_modules/electron/dist",
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "electron/**/*",
+      "lib/agent/**/*",
+      "renderer-dist/**/*",
+      "shared/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".qoder/skills",
+        "to": "agent-project/.qoder/skills"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/@qoder-ai/qoder-agent-sdk/dist/_worker/**/*"
+    ],
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.business",
+      "icon": "build/icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [
+        "AppImage"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*; font-src 'self' data:"
+    />
+    <meta name="description" content="以案件为中心的律所案管与律师 Agent 工作空间" />
+    <meta name="theme-color" content="#102a5e" />
+    <meta name="msapplication-TileColor" content="#102a5e" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <title>律枢 · 律所案管与律师 Agent</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/renderer/main.tsx"></script>
+  </body>
+</html>

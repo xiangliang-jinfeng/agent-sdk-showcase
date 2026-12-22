@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" role="img" aria-labelledby="title">
+  <title id="title">Vitae Hotels</title>
+  <g fill="#fff">
+    <path d="M52 25h9l13 31 13-31h9L78 67h-8L52 25Z"/>
+    <path d="M104 24h25v7h-17v10h15v7h-15v11h18v7h-26V24Z" opacity=".82"/>
+    <text x="90" y="83" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="4.8">VITAE HOTELS</text>
+  </g>
+</svg>

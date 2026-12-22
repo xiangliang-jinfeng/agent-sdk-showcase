@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" role="img" aria-labelledby="title">
+  <title id="title">Aurelia Grand</title>
+  <g fill="#fff">
+    <path d="M90 13 103 31 90 49 77 31 90 13Zm0 9-6.5 9 6.5 9 6.5-9-6.5-9Z" fill-rule="evenodd"/>
+    <text x="90" y="68" text-anchor="middle" font-family="Georgia, serif" font-size="21" letter-spacing="2.8">AURELIA</text>
+    <text x="90" y="83" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="4">GRAND</text>
+  </g>
+</svg>

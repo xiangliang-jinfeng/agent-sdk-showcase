@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" role="img" aria-labelledby="title">
+  <title id="title">Canvas House</title>
+  <g fill="#fff">
+    <path d="M47 29h28v5H52v29h23v5H47V29Zm86 0v39h-5V51h-25v17h-5V29h5v17h25V29h5Z"/>
+    <text x="90" y="84" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="4.5">CANVAS HOUSE</text>
+  </g>
+</svg>

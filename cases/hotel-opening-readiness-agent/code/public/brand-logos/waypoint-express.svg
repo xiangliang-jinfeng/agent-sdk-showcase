@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" role="img" aria-labelledby="title">
+  <title id="title">Waypoint Express</title>
+  <g fill="#1c5a4c">
+    <path d="M32 25h10l10 24 10-24h7L55 59h-7L32 25Zm40 0h8l9 15 9-15h8L92 47v15h-7V47L72 25Zm38 0h7v31h31v6h-38V25Z"/>
+    <text x="90" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="4">WAYPOINT EXPRESS</text>
+  </g>
+</svg>
